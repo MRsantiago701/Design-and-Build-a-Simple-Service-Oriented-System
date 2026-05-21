@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Usuarios registrados</title>
+</head>
+<body>
+  <h1>Lista de usuarios</h1>
+  <ul id="userList"></ul>
+  <p id="debugMessage" style="color: gray;"></p> <!-- Mensaje de depuración visible -->
+
+  <script>
+    const debug = document.getElementById('debugMessage');
+    debug.textContent = 'Cargando usuarios...'; // Mensaje inicial
+
+    fetch('http://localhost:3000/users')
+      .then(response => {
+        console.log('Respuesta del servidor:', response); // Ver en consola
+        if (!response.ok) {
+          throw new Error('Error en la respuesta del servidor');
+        }
+        return response.json();
+      })
+      .then(users => {
+        console.log('Usuarios cargados:', users); // Ver en consola
+        const list = document.getElementById('userList');
+
+        if (users.length === 0) {
+          debug.textContent = 'No hay usuarios registrados.';
+        } else {
+          debug.textContent = `Se cargaron ${users.length} usuarios correctamente.`;
+          users.forEach(user => {
+            const item = document.createElement('li');
+            item.textContent = `${user.name} - ${user.email}`;
+            list.appendChild(item);
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error al cargar usuarios:', error);
+        debug.textContent = 'Error al cargar usuarios. Revisa la consola.';
+      });
+  </script>
+</body>
+</html>
